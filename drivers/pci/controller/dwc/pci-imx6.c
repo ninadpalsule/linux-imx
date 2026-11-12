@@ -52,6 +52,7 @@
 #define IMX95_PCIE_SS_RW_REG_0			0xf0
 #define IMX95_PCIE_REF_CLKEN			BIT(23)
 #define IMX95_PCIE_PHY_CR_PARA_SEL		BIT(9)
+#define IMX95_PCIE_SYS_INT			BIT(6)
 #define IMX95_PCIE_SS_RW_REG_1			0xf4
 #define IMX95_PCIE_CLKREQ_OVERRIDE_EN		BIT(8)
 #define IMX95_PCIE_CLKREQ_OVERRIDE_VAL		BIT(9)
@@ -1483,13 +1484,31 @@ static void imx_pcie_ep_init(struct dw_pcie_ep *ep)
 		dw_pcie_ep_reset_bar(pci, bar);
 }
 
+/*
+ * i.MX95 RM (HSIO, SS_RW_REG_0[SYS_INT]): a low->high transition makes the
+ * controller send Assert_INTx, high->low sends Deassert_INTx.
+ */
+static int imx95_pcie_ep_raise_intx_irq(struct imx_pcie *imx_pcie)
+{
+	regmap_set_bits(imx_pcie->iomuxc_gpr, IMX95_PCIE_SS_RW_REG_0,
+			IMX95_PCIE_SYS_INT);
+	udelay(100);
+	regmap_clear_bits(imx_pcie->iomuxc_gpr, IMX95_PCIE_SS_RW_REG_0,
+			  IMX95_PCIE_SYS_INT);
+
+	return 0;
+}
+
 static int imx_pcie_ep_raise_irq(struct dw_pcie_ep *ep, u8 func_no,
 				  unsigned int type, u16 interrupt_num)
 {
 	struct dw_pcie *pci = to_dw_pcie_from_ep(ep);
+	struct imx_pcie *imx_pcie = to_imx_pcie(pci);
 
 	switch (type) {
 	case PCI_IRQ_INTX:
+		if (imx_pcie->drvdata->variant == IMX95_EP)
+			return imx95_pcie_ep_raise_intx_irq(imx_pcie);
 		return dw_pcie_ep_raise_intx_irq(ep, func_no);
 	case PCI_IRQ_MSI:
 		return dw_pcie_ep_raise_msi_irq(ep, func_no, interrupt_num);
@@ -1545,6 +1564,8 @@ static const struct pci_epc_features imx8q_pcie_epc_features = {
  */
 static const struct pci_epc_features imx95_pcie_epc_features = {
 	.msi_capable = true,
+	.msix_capable = true,
+	.intx_capable = true,
 	.bar[BAR_1] = { .type = BAR_FIXED, .fixed_size = SZ_64K, },
 	.align = SZ_4K,
 };
