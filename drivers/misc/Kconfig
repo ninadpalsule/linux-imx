@@ -487,6 +487,22 @@ config PCI_ENDPOINT_TEST
 	   Enable this configuration option to enable the host side test driver
 	   for PCI Endpoint.
 
+config PCIE_EP_IRQ_TEST
+	tristate "Host side test of the interrupts of the PCIe Device function"
+	depends on PCI && PCI_MSI
+	help
+	  Host side test driver for the PCIe Device endpoint function
+	  (pci-epf-pcie-device). It enables MSI, requests the vector of each
+	  channel of the table in BAR0 and counts the interrupts that the
+	  endpoint raises, which are shown in the irq_counts file in the sysfs
+	  directory of the device.
+
+	  The driver has the same PCI ID as PCI_ENDPOINT_TEST. If that driver
+	  is built in, unbind the device from it and bind it to this one by
+	  hand; see the comment at the start of pcie-ep-irq-test.c.
+
+	  If in doubt, say "N".
+
 config XILINX_SDFEC
 	tristate "Xilinx SDFEC 16"
 	depends on HAS_IOMEM
