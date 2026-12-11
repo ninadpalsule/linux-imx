@@ -59,17 +59,6 @@ config PCI_EPF_PCIE_DEVICE
 
 	   If in doubt, say "N".
 
-config PCI_EPF_PCIE_DEVICE
-	tristate "PCI Endpoint PCIe Device driver for BAR0 shared memory"
-	depends on PCI_ENDPOINT
-	help
-	   Enable this configuration option to enable the minimal PCIe Endpoint
-	   Function driver for NXP i.MX95 (ccDMC). This driver maps the
-	   DTS-configured reserved memory pool to PCIe BAR0 for shared memory
-	   transfers with the Root Complex.
-
-	   If in doubt, say "N".
-
 config PCI_EPF_PCIE_DEVICE_NOTIFY
 	tristate "User space interrupt of the host for the PCIe Device function"
 	depends on PCI_EPF_PCIE_DEVICE
@@ -81,3 +70,16 @@ config PCI_EPF_PCIE_DEVICE_NOTIFY
 	   the channel, after it has put its data in the shared memory.
 
 	   If in doubt, say "N".
+
+config PCI_EPF_PCIE_DEVICE_KUNIT_TEST
+	tristate "KUnit test of the PCIe Device function"
+	depends on PCI_ENDPOINT && KUNIT && !PCI_EPF_PCIE_DEVICE
+	help
+	  This enables KUnit tests for the pci-epf-pcie-device driver. It
+	  tests the channels, the BAR0 channel table, and MSI interrupt
+	  handling without requiring a physical PCIe link.
+
+	  The test includes the source of the function driver to reach its
+	  static functions, so it cannot be built together with the driver.
+
+	  If in doubt, say "N".
