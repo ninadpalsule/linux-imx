@@ -8,3 +8,4 @@ obj-$(CONFIG_PCI_EPF_NTB)		+= pci-epf-ntb.o
 obj-$(CONFIG_PCI_EPF_VNTB) 		+= pci-epf-vntb.o
 obj-$(CONFIG_PCI_EPF_MHI)		+= pci-epf-mhi.o
 obj-$(CONFIG_PCI_EPF_PCIE_DEVICE)	+= pci-epf-pcie-device.o
+obj-$(CONFIG_PCI_EPF_PCIE_DEVICE)	+= pci-epf-pcie-device.o

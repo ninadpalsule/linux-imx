@@ -58,3 +58,14 @@ config PCI_EPF_PCIE_DEVICE
 	   transfers with the Root Complex.
 
 	   If in doubt, say "N".
+
+config PCI_EPF_PCIE_DEVICE
+	tristate "PCI Endpoint PCIe Device driver for BAR0 shared memory"
+	depends on PCI_ENDPOINT
+	help
+	   Enable this configuration option to enable the minimal PCIe Endpoint
+	   Function driver for NXP i.MX95 (ccDMC). This driver maps the
+	   DTS-configured reserved memory pool to PCIe BAR0 for shared memory
+	   transfers with the Root Complex.
+
+	   If in doubt, say "N".
